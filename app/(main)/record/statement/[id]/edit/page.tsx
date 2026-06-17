@@ -77,6 +77,7 @@ type StatementFormData = {
 
 type MeasureFormData = {
   selected: string[]
+  deductPoints: string
   notes: string
 }
 
@@ -155,7 +156,7 @@ export default function EditStatementPage() {
     advisor1Name: "", advisor2Name: "", recorder: "",
   })
 
-  const [measureData, setMeasureData] = useState<MeasureFormData>({ selected: [], notes: "" })
+  const [measureData, setMeasureData] = useState<MeasureFormData>({ selected: [], deductPoints: "", notes: "" })
 
   const [signatureData, setSignatureData] = useState<SignatureFormData>({
     studentSignature: "", guardianSignature: "", advisorSignature: "",
@@ -194,7 +195,11 @@ export default function EditStatementPage() {
         })
 
         const allMeasures = [...(rec.considerationMeasures ?? []), ...(rec.resultMeasures ?? [])]
-        setMeasureData({ selected: allMeasures, notes: rec.measureNotes ?? "" })
+        setMeasureData({
+          selected: allMeasures,
+          deductPoints: rec.deductScorePoints != null ? String(rec.deductScorePoints) : "",
+          notes: rec.measureNotes ?? "",
+        })
 
         setSignatureData({
           studentSignature:  rec.studentSignature  ?? "",
@@ -240,6 +245,9 @@ export default function EditStatementPage() {
           resultMeasures: measureData.selected.filter((mid) =>
             RESULT_MEASURES.some((m) => m.id === mid)
           ),
+          deductScorePoints: measureData.selected.includes("deduct_score") && measureData.deductPoints
+            ? Number(measureData.deductPoints)
+            : null,
           measureNotes: measureData.notes || null,
           studentSignature:  signatureData.studentSignature  || null,
           guardianSignature: signatureData.guardianSignature || null,
@@ -828,7 +836,21 @@ function Step3Measures({ measureData, setMeasureData, onBack, onNext }: Step3Pro
               checked={measureData.selected.includes(m.id)}
               onChange={() => toggleMeasure(m.id)}
               label={m.label}
-            />
+            >
+              {m.id === "deduct_score" && measureData.selected.includes("deduct_score") && (
+                <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13, marginTop: 8 }}>
+                  <input
+                    className="ks-input"
+                    type="number" min={1} max={100}
+                    style={{ width: 80, height: 32 }}
+                    value={measureData.deductPoints}
+                    onChange={(e) => setMeasureData((prev) => ({ ...prev, deductPoints: e.target.value }))}
+                    placeholder="0"
+                  />
+                  <span style={{ color: "var(--ink-2)" }}>คะแนน</span>
+                </div>
+              )}
+            </CheckRow>
           ))}
         </MeasureBlock>
       </div>
@@ -862,21 +884,24 @@ function MeasureBlock({ title, children }: { marker?: string; title: string; chi
 }
 
 function CheckRow({
-  checked, onChange, label,
-}: { checked: boolean; onChange: () => void; label: string }) {
+  checked, onChange, label, children,
+}: { checked: boolean; onChange: () => void; label: string; children?: React.ReactNode }) {
   return (
-    <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
-      <div style={{
-        width: 18, height: 18, borderRadius: 4, flexShrink: 0,
-        display: "flex", alignItems: "center", justifyContent: "center",
-        background: checked ? "var(--indigo)" : "transparent",
-        border: `2px solid ${checked ? "var(--indigo)" : "var(--rule-2)"}`,
-      }}>
-        {checked && <Check size={11} color="#fff" />}
-      </div>
-      <input type="checkbox" style={{ display: "none" }} checked={checked} onChange={onChange} />
-      <span style={{ fontSize: 13.5, color: "var(--ink)", flex: 1 }}>{label}</span>
-    </label>
+    <div>
+      <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
+        <div style={{
+          width: 18, height: 18, borderRadius: 4, flexShrink: 0,
+          display: "flex", alignItems: "center", justifyContent: "center",
+          background: checked ? "var(--indigo)" : "transparent",
+          border: `2px solid ${checked ? "var(--indigo)" : "var(--rule-2)"}`,
+        }}>
+          {checked && <Check size={11} color="#fff" />}
+        </div>
+        <input type="checkbox" style={{ display: "none" }} checked={checked} onChange={onChange} />
+        <span style={{ fontSize: 13.5, color: "var(--ink)", flex: 1 }}>{label}</span>
+      </label>
+      {children && <div style={{ marginLeft: 28 }}>{children}</div>}
+    </div>
   )
 }
 
@@ -1341,7 +1366,11 @@ function Step5Confirm({ student, formData, measureData, saving, saveError, onBac
         {selectedMeasures.length > 0 ? (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
             {selectedMeasures.map((m) => (
-              <span key={m.id} className="measure-tag"><span className="dot" />{m.label}</span>
+              <span key={m.id} className="measure-tag">
+                <span className="dot" />
+                {m.label}
+                {m.id === "deduct_score" && measureData.deductPoints && ` ${measureData.deductPoints} คะแนน`}
+              </span>
             ))}
           </div>
         ) : (

@@ -160,7 +160,9 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     recordDate: thaiDateStr(record.recordDate),
     considerMeasures: record.considerationMeasures ?? [],
     resultMeasures: record.resultMeasures ?? [],
-    deductPoints: record.bond?.deductPoints ? String(record.bond.deductPoints) : "",
+    deductPoints: record.deductScorePoints
+      ? String(record.deductScorePoints)
+      : record.bond?.deductPoints ? String(record.bond.deductPoints) : "",
     studentSignatureUrl: record.studentSignature ?? null,
     guardianSignatureUrl: record.guardianSignature ?? null,
     advisorSignatureUrl: record.advisorSignature ?? null,

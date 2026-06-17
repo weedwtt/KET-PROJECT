@@ -229,10 +229,10 @@ export default function NewStatementPage() {
     if (measures.result.activity) resultMeasures.push("behavior_activity")
     if (measures.result.bond) resultMeasures.push("probation_bond")
 
-    const deductNote = measures.result.deductScore && measures.result.deductPoints
-      ? `ตัดคะแนน ${measures.result.deductPoints} คะแนน`
-      : ""
-    const measureNotes = [deductNote, measures.notes].filter(Boolean).join("\n") || null
+    const deductScorePoints = measures.result.deductScore && measures.result.deductPoints
+      ? Number(measures.result.deductPoints)
+      : null
+    const measureNotes = measures.notes.trim() || null
 
     const incidentDateTime = incident.incidentDate
       ? `${incident.incidentDate}T${incident.incidentTime || "00:00"}`
@@ -259,6 +259,7 @@ export default function NewStatementPage() {
           recorder: incident.recorder || null,
           considerationMeasures,
           resultMeasures,
+          deductScorePoints,
           measureNotes,
           bond: null,
           studentSignature: sigData.studentSignature || null,

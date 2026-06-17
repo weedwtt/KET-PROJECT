@@ -141,6 +141,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     recorder,
     considerationMeasures,
     resultMeasures,
+    deductScorePoints,
     measureNotes,
     bond,
     studentSignature,
@@ -195,6 +196,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       recordedBy: recorder !== undefined ? (recorder || null) : undefined,
       considerationMeasures: Array.isArray(considerationMeasures) ? considerationMeasures : undefined,
       resultMeasures: Array.isArray(resultMeasures) ? resultMeasures : undefined,
+      deductScorePoints: Array.isArray(resultMeasures)
+        ? (resultMeasures.includes("deduct_score") && deductScorePoints ? Number(deductScorePoints) : null)
+        : undefined,
       measureNotes: measureNotes !== undefined ? (measureNotes || null) : undefined,
       studentSignature: studentSignature !== undefined ? (studentSignature || null) : undefined,
       guardianSignature: guardianSignature !== undefined ? (guardianSignature || null) : undefined,
