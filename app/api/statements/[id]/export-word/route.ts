@@ -132,7 +132,9 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     ch_deduct_score:     chk(resultMeasures, "deduct_score"),
     ch_behavior_activity: chk(resultMeasures, "behavior_activity"),
     ch_probation_bond:   chk(resultMeasures, "probation_bond"),
-    deductPoints:        record.bond?.deductPoints ? String(record.bond.deductPoints) : "",
+    deductPoints:        record.deductScorePoints
+      ? String(record.deductScorePoints)
+      : record.bond?.deductPoints ? String(record.bond.deductPoints) : "",
   }
 
   const templatePath = path.join(process.cwd(), "public", "templates", "statement-template.docx")

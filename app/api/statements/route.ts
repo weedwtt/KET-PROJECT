@@ -22,6 +22,7 @@ export async function POST(request: NextRequest) {
       // Step 4
       considerationMeasures,
       resultMeasures,
+      deductScorePoints,
       measureNotes,
       // Step 5 Bond
       bond,
@@ -68,6 +69,10 @@ export async function POST(request: NextRequest) {
         // Step 4
         considerationMeasures: Array.isArray(considerationMeasures) ? considerationMeasures : [],
         resultMeasures: Array.isArray(resultMeasures) ? resultMeasures : [],
+        deductScorePoints:
+          Array.isArray(resultMeasures) && resultMeasures.includes("deduct_score") && deductScorePoints
+            ? Number(deductScorePoints)
+            : null,
         measureNotes: measureNotes || null,
         // Step 5 Signatures
         studentSignature: studentSignature || null,

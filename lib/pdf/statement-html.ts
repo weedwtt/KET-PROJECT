@@ -116,8 +116,11 @@ export function renderStatementHtml(d: StatementHtmlData): string {
     .map((line) => `<div class="detail-line"><span class="fv">${esc(line)}</span></div>`)
     .join("")
 
-  const deductLabel =
-    `ตัดคะแนนความประพฤติ ${d.deductPoints ? esc(d.deductPoints) : "<span class='dots-inline'></span>"} คะแนน`
+  // คะแนนที่ตัดให้วางบนเส้นจุดไข่ปลาเสมอ เพื่อให้เห็นว่าเป็นข้อมูลที่กรอกเพิ่มลงไป
+  const deductValue = d.deductPoints
+    ? `<span class="dots-inline dots-inline-fill">${esc(d.deductPoints)}</span>`
+    : `<span class="dots-inline"></span>`
+  const deductLabel = `ตัดคะแนนความประพฤติ ${deductValue} คะแนน`
 
   return `<!doctype html>
 <html lang="th">
@@ -234,6 +237,8 @@ export function renderStatementHtml(d: StatementHtmlData): string {
   .chk .box { white-space: nowrap; padding-right: 6px; }
   .tick { vertical-align: -1px; }
   .dots-inline { display: inline-block; width: 56px; border-bottom: 1px dotted #999; }
+  /* ค่าคะแนนที่กรอก วางกึ่งกลางบนเส้นจุดไข่ปลา */
+  .dots-inline-fill { text-align: center; line-height: 1.3; }
 
   /* opinions */
   .opinions { display: flex; margin-top: 16px; }

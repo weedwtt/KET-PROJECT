@@ -317,6 +317,8 @@ model StatementRecord {
   considerationMeasures String[] @default([]) @map("consideration_measures")
   /// รหัสผลการพิจารณา เช่น ["verbal_warning", "deduct_score"]
   resultMeasures        String[] @default([]) @map("result_measures")
+  /// คะแนนความประพฤติที่ถูกตัด (ใช้เมื่อ resultMeasures มี "deduct_score")
+  deductScorePoints     Int?     @map("deduct_score_points")
   measureNotes          String?  @db.Text @map("measure_notes")
 
   // ────── Step 5: ลายเซ็น ──────

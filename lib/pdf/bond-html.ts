@@ -99,9 +99,11 @@ function sigRow(role: string, url: string | null): string {
 
 export function renderBondHtml(d: BondHtmlData): string {
   const gradeClass = [d.gradeLevel, d.classRoom].filter(Boolean).join("/")
-  const deductLabel = d.measureDeductPoints
-    ? `ตัดคะแนนความประพฤติ ${esc(String(d.measureDeductPoints))} คะแนน`
-    : `ตัดคะแนนความประพฤติ <span class="dots-inline"></span> คะแนน`
+  // คะแนนที่ตัดให้วางบนเส้นจุดไข่ปลาเสมอ เพื่อให้เห็นว่าเป็นข้อมูลที่กรอกเพิ่มลงไป
+  const deductValue = d.measureDeductPoints
+    ? `<span class="dots-inline dots-inline-fill">${esc(String(d.measureDeductPoints))}</span>`
+    : `<span class="dots-inline"></span>`
+  const deductLabel = `ตัดคะแนนความประพฤติ ${deductValue} คะแนน`
 
   return `<!doctype html>
 <html lang="th">
@@ -173,6 +175,8 @@ export function renderBondHtml(d: BondHtmlData): string {
      and the last line stays left-aligned automatically */
   .para { margin-bottom: 6px; text-align: justify; text-justify: inter-character; }
   .dots-inline { display: inline-block; width: 56px; border-bottom: 1px dotted #999; }
+  /* ค่าคะแนนที่กรอก วางกึ่งกลางบนเส้นจุดไข่ปลา */
+  .dots-inline-fill { text-align: center; line-height: 1.3; }
 
   /* Checkbox group — centered on the page */
   .chk-section { margin: 10px 0; display: flex; justify-content: center; }

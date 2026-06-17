@@ -18,6 +18,7 @@ type StatementDetail = {
   location: string | null
   considerationMeasures: string[]
   resultMeasures: string[]
+  deductScorePoints: number | null
   measureNotes: string | null
   studentSignature: string | null
   guardianSignature: string | null
@@ -265,7 +266,11 @@ export default function StatementDetailPage() {
                   <div className="eyebrow" style={{ marginBottom: 10 }}>มาตรการผลการพิจารณา</div>
                   <div style={{ marginBottom: 18 }}>
                     {record.resultMeasures.map((m) => (
-                      <span key={m} className="measure-tag"><span className="dot" />{RESULT_LABELS[m] ?? m}</span>
+                      <span key={m} className="measure-tag">
+                        <span className="dot" />
+                        {RESULT_LABELS[m] ?? m}
+                        {m === "deduct_score" && record.deductScorePoints != null && ` ${record.deductScorePoints} คะแนน`}
+                      </span>
                     ))}
                   </div>
                 </>
