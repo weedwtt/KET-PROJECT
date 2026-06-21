@@ -1214,6 +1214,7 @@ function GradeHeadSigSection({
           role="หัวหน้าระดับชั้น"
           selectedId={selectedId}
           onSelect={onSelect}
+          hideSignature
         />
       ) : (
         <SigPad

@@ -178,9 +178,33 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     bondUpdate = { bond: { delete: true } }
   }
 
+  // คำนวณสถานะใหม่จากการเลือกลายเซ็น (เหมือน POST) เพื่อให้การเปลี่ยน
+  // "เซ็นสด" → "ดึงจากระบบ" ตอนแก้ไข ส่งรายการไปรอครูคนนั้นอนุมัติด้วย
+  // ใช้ค่าจริงหลังอัปเดต (effective) โดย fallback เป็นค่าเดิมหาก field ไม่ได้ส่งมา
+  const effDisciplineId = disciplineTeacherId !== undefined
+    ? (disciplineTeacherId ? Number(disciplineTeacherId) : null)
+    : existing.disciplineTeacherId
+  const effDisciplineSig = disciplineTeacherSignature !== undefined
+    ? (disciplineTeacherSignature || null)
+    : existing.disciplineTeacherSignature
+  const effGradeHeadId = gradeHeadTeacherId !== undefined
+    ? (gradeHeadTeacherId ? Number(gradeHeadTeacherId) : null)
+    : existing.gradeHeadTeacherId
+  const effGradeHeadSig = gradeHeadSignature !== undefined
+    ? (gradeHeadSignature || null)
+    : existing.gradeHeadSignature
+
+  const isSystemDiscipline = !!effDisciplineId && !effDisciplineSig
+  const isSystemGradeHead = !!effGradeHeadId && !effGradeHeadSig
+  const newStatus = isSystemDiscipline && isSystemGradeHead ? "pending_teacher_signatures"
+    : isSystemDiscipline ? "pending_discipline_teacher"
+    : isSystemGradeHead ? "pending_grade_head"
+    : "pending"
+
   const record = await db.statementRecord.update({
     where: { id: Number(id) },
     data: {
+      status: newStatus,
       semesterId: semesterId ? Number(semesterId) : undefined,
       academicYearId: academicYearId ? Number(academicYearId) : undefined,
       violationCategoryId: violationCategoryId ? Number(violationCategoryId) : undefined,
