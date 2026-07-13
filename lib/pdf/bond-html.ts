@@ -220,7 +220,7 @@ export function renderBondHtml(d: BondHtmlData): string {
   .op-sign { display: flex; align-items: flex-end; justify-content: center; margin-top: 32px; position: relative; }
   .op-sign .lbl { padding-right: 3px; }
   .op-sign .sig-dots { width: 60%; border-bottom: 1px dotted #999; min-height: 16px; }
-  .op-sign img { position: absolute; bottom: -18px; max-height: 68px; max-width: 85%; object-fit: contain; }
+  .op-sign img { position: absolute; bottom: 3px; left: 0; right: 0; margin: auto; max-height: 40px; max-width: 85%; object-fit: contain; }
   .op-name { margin-top: 22px; text-align: center; }
   .op-role { text-align: center; }
 </style>
