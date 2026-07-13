@@ -88,6 +88,17 @@ export async function POST(request: NextRequest) {
       return Response.json({ error: "กรุณากรอกข้อมูลให้ครบถ้วน" }, { status: 400 })
     }
 
+    // freeze ผู้ลงนาม รองผอ./ผอ. ณ เวลาสร้าง หากเอกสารถูกเซ็นมาแล้ว (เซ็นสด ณ ที่เกิดเหตุ)
+    // export ดึงชื่อจาก teacher นี้
+    const [viceDir, dir] = await Promise.all([
+      viceDirectorSignature
+        ? db.teacher.findFirst({ where: { role: "VICE_DIRECTOR", isActive: true }, select: { id: true } })
+        : null,
+      directorSignature
+        ? db.teacher.findFirst({ where: { role: "DIRECTOR", isActive: true }, select: { id: true } })
+        : null,
+    ])
+
     const record = await db.bondRecord.create({
       data: {
         studentId: Number(studentId),
@@ -125,6 +136,8 @@ export async function POST(request: NextRequest) {
         advisorSignature: advisorSignature || null,
         viceDirectorSignature: viceDirectorSignature || null,
         directorSignature: directorSignature || null,
+        viceDirectorTeacherId: viceDir?.id ?? null,
+        directorTeacherId: dir?.id ?? null,
       },
       include: { ...INCLUDE_STUDENT },
     })

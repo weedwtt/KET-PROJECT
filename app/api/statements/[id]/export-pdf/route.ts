@@ -34,6 +34,21 @@ function fullName(t: { name: string } | null | undefined, first: string, last: s
   return `${t?.name ?? ""}${first} ${last}`.trim()
 }
 
+type Signer = { firstName: string; lastName: string; title: { name: string }; signatureUrl: string | null } | null
+
+// ชื่อ รองผอ./ผอ.: ใช้คนที่ freeze ไว้ตอนลงนาม (frozen) ก่อน ไม่งั้น active ปัจจุบัน (เอกสารเก่า/ยังไม่ลงนาม)
+function resolveName(frozen: Signer, live: Signer): string {
+  const t = frozen ?? live
+  return t ? `${t.title.name}${t.firstName} ${t.lastName}`.trim() : ""
+}
+
+// ลายเซ็น: แสดงเมื่ออนุมัติขั้นนั้นแล้ว; ใช้ลายเซ็นของคน frozen ก่อน ไม่งั้น fallback active
+function resolveSig(approved: boolean, frozen: Signer, live: Signer): string | null {
+  if (!approved) return null
+  if (frozen) return frozen.signatureUrl ?? null
+  return live?.signatureUrl ?? null
+}
+
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
 
@@ -96,16 +111,29 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       signatureTeacher: {
         select: { firstName: true, lastName: true, signatureUrl: true, title: { select: { name: true } } },
       },
+      // ผู้ลงนาม รองผอ./ผอ. ที่ freeze ไว้ตอนอนุมัติ (null = เอกสารเก่า → fallback active)
+      directorTeacher: {
+        select: { firstName: true, lastName: true, signatureUrl: true, title: { select: { name: true } } },
+      },
+      viceDirectorTeacher: {
+        select: { firstName: true, lastName: true, signatureUrl: true, title: { select: { name: true } } },
+      },
     },
   })
 
   if (!record) return Response.json({ error: "ไม่พบรายการ" }, { status: 404 })
 
-  // Standing signatures of the school director / deputy director, pulled by role
+  // Standing name/signature of the school director / deputy director, pulled by role
   // (the approval boxes are fixed officials, like the grade-head signing column).
   const [director, viceDirector] = await Promise.all([
-    db.teacher.findFirst({ where: { role: "DIRECTOR" }, select: { signatureUrl: true } }),
-    db.teacher.findFirst({ where: { role: "VICE_DIRECTOR" }, select: { signatureUrl: true } }),
+    db.teacher.findFirst({
+      where: { role: "DIRECTOR", isActive: true },
+      select: { firstName: true, lastName: true, title: { select: { name: true } }, signatureUrl: true },
+    }),
+    db.teacher.findFirst({
+      where: { role: "VICE_DIRECTOR", isActive: true },
+      select: { firstName: true, lastName: true, title: { select: { name: true } }, signatureUrl: true },
+    }),
   ])
 
   // ลายเซ็น รองผอ./ผอ. จะแสดงเฉพาะเมื่อผ่านการอนุมัติในขั้นนั้นแล้วเท่านั้น
@@ -170,8 +198,11 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     // ก่อนกดอนุมัติ ไม่งั้นจะขึ้นลายเซ็นทับเส้นทั้งที่ยังรออนุมัติอยู่
     gradeHeadSignatureUrl: record.gradeHeadSignature ?? null,
     disciplineTeacherSignatureUrl: record.disciplineTeacherSignature ?? null,
-    directorSignatureUrl: directorApproved ? director?.signatureUrl ?? null : null,
-    viceDirectorSignatureUrl: viceApproved ? viceDirector?.signatureUrl ?? null : null,
+    // ชื่อ+ลายเซ็น: ใช้คนที่ freeze ไว้ตอนลงนามก่อน ไม่งั้น active ปัจจุบัน (เอกสารที่ยังไม่ลงนาม / เอกสารเก่า)
+    directorSignatureUrl: resolveSig(directorApproved, record.directorTeacher, director),
+    directorName: resolveName(record.directorTeacher, director),
+    viceDirectorSignatureUrl: resolveSig(viceApproved, record.viceDirectorTeacher, viceDirector),
+    viceDirectorName: resolveName(record.viceDirectorTeacher, viceDirector),
     viceDirectorComment: record.viceDirectorComment ?? null,
     directorComment: record.directorComment ?? null,
   }

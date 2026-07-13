@@ -57,7 +57,9 @@ export interface StatementHtmlData {
   gradeHeadSignatureUrl: string | null
   disciplineTeacherSignatureUrl: string | null
   directorSignatureUrl: string | null
+  directorName: string
   viceDirectorSignatureUrl: string | null
+  viceDirectorName: string
   viceDirectorComment: string | null
   directorComment: string | null
 }
@@ -375,7 +377,7 @@ export function renderStatementHtml(d: StatementHtmlData): string {
         ${d.viceDirectorSignatureUrl ? `<img class="sig-crop" src="${esc(d.viceDirectorSignatureUrl)}" />` : ""}
         <span class="sig-prefix">ลงชื่อ</span><span class="sig-dots"></span>
       </div>
-      <div class="op-name">(นายจิรภัทร ยศรุ่งเรือง)</div>
+      <div class="op-name">(${esc(d.viceDirectorName)})</div>
       <div>รองผู้อำนวยการกลุ่มบริหารทั่วไป</div>
     </div>
     <div>
@@ -385,7 +387,7 @@ export function renderStatementHtml(d: StatementHtmlData): string {
         ${d.directorSignatureUrl ? `<img class="sig-crop" src="${esc(d.directorSignatureUrl)}" />` : ""}
         <span class="sig-prefix">ลงชื่อ</span><span class="sig-dots"></span>
       </div>
-      <div class="op-name">(นายวิสูตร ยอดสุข)</div>
+      <div class="op-name">(${esc(d.directorName)})</div>
       <div>ผู้อำนวยการโรงเรียนบางพลีราษฎร์บำรุง</div>
     </div>
   </div>

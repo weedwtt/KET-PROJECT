@@ -54,38 +54,52 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     ? (await db.teacher.findUnique({ where: { id: existingUser.teacherId }, select: { signatureUrl: true } }))?.signatureUrl
     : null
 
-  const [updatedUser] = await Promise.all([
-    db.user.update({
-      where: { id: Number(id) },
-      data: userUpdate,
-      include: { teacher: { include: { title: true } } },
-    }),
-    teacherId
-      ? db.teacher.update({
-          where: { id: Number(teacherId) },
-          data: {
-            titleId: Number(teacherData.titleId),
-            firstName: teacherData.firstName,
-            lastName: teacherData.lastName,
-            phone: teacherData.phone,
-            role: teacherData.role ? (teacherData.role as TeacherRole) : null,
-            gradeHeadLevel: teacherData.gradeHeadLevel ? (teacherData.gradeHeadLevel as GradeHeadLevel) : null,
-            signatureUrl: teacherData.signatureUrl || null,
-            signatureUpdatedAt:
-              teacherData.signatureUrl && teacherData.signatureUrl !== prevSignatureUrl ? new Date() : undefined,
-            addressHouseNo: teacherData.addressHouseNo,
-            addressMoo: teacherData.addressMoo || null,
-            addressVillage: teacherData.addressVillage || null,
-            addressRoad: teacherData.addressRoad || null,
-            addressSoi: teacherData.addressSoi || null,
-            addressSubDistrict: teacherData.addressSubDistrict,
-            addressDistrict: teacherData.addressDistrict,
-            addressProvince: teacherData.addressProvince,
-            addressPostalCode: teacherData.addressPostalCode,
-          },
-        })
-      : Promise.resolve(),
-  ])
+  const role = teacherData.role ? (teacherData.role as TeacherRole) : null
+  const isSingleActiveRole = role === "DIRECTOR" || role === "VICE_DIRECTOR"
+
+  const [updatedUser] = await db.$transaction(async (tx) => {
+    // ผอ./รองผอ. ใช้งานได้ทีละคน — คนใหม่ active คนเก่า role เดียวกัน (ที่ไม่ใช่ตัวเอง) inactive
+    if (teacherId && isSingleActiveRole) {
+      await tx.teacher.updateMany({
+        where: { role, isActive: true, id: { not: Number(teacherId) } },
+        data: { isActive: false },
+      })
+    }
+
+    return Promise.all([
+      tx.user.update({
+        where: { id: Number(id) },
+        data: userUpdate,
+        include: { teacher: { include: { title: true } } },
+      }),
+      teacherId
+        ? tx.teacher.update({
+            where: { id: Number(teacherId) },
+            data: {
+              titleId: Number(teacherData.titleId),
+              firstName: teacherData.firstName,
+              lastName: teacherData.lastName,
+              phone: teacherData.phone,
+              role,
+              isActive: isSingleActiveRole ? true : undefined,
+              gradeHeadLevel: teacherData.gradeHeadLevel ? (teacherData.gradeHeadLevel as GradeHeadLevel) : null,
+              signatureUrl: teacherData.signatureUrl || null,
+              signatureUpdatedAt:
+                teacherData.signatureUrl && teacherData.signatureUrl !== prevSignatureUrl ? new Date() : undefined,
+              addressHouseNo: teacherData.addressHouseNo,
+              addressMoo: teacherData.addressMoo || null,
+              addressVillage: teacherData.addressVillage || null,
+              addressRoad: teacherData.addressRoad || null,
+              addressSoi: teacherData.addressSoi || null,
+              addressSubDistrict: teacherData.addressSubDistrict,
+              addressDistrict: teacherData.addressDistrict,
+              addressProvince: teacherData.addressProvince,
+              addressPostalCode: teacherData.addressPostalCode,
+            },
+          })
+        : Promise.resolve(),
+    ])
+  })
 
   // Reconcile delegates (DIRECTOR / VICE_DIRECTOR only)
   if (teacherId && Array.isArray(delegateTeacherIds)) {

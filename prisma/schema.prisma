@@ -159,6 +159,9 @@ model Teacher {
   /// ระดับชั้นที่ดูแลในฐานะหัวหน้าระดับชั้น (M1–M6) null = ไม่ได้เป็นหัวหน้าระดับชั้น
   gradeHeadLevel GradeHeadLevel? @map("grade_head_level")
 
+  /// สถานะใช้งาน — สำหรับ DIRECTOR/VICE_DIRECTOR ใช้งานได้ทีละคนเท่านั้น
+  isActive Boolean @default(true) @map("is_active")
+
   // ────── ลายเซ็น ──────
   /// path ของไฟล์ลายเซ็น เก็บใน local storage หรือ cloud (เช่น /uploads/signatures/42.png)
   /// null = ยังไม่ได้อัปโหลดลายเซ็น
@@ -173,6 +176,10 @@ model Teacher {
   bondHeadTeacher        BondRecord[]      @relation("BondHeadTeacher")
   bondDisciplineTeacher  BondRecord[]      @relation("BondDisciplineTeacher")
   bondApprovals          BondRecord[]      @relation("BondApprovedBy")
+  statementViceDirector  StatementRecord[] @relation("StatementViceDirector")
+  statementDirector      StatementRecord[] @relation("StatementDirector")
+  bondViceDirector       BondRecord[]      @relation("BondViceDirector")
+  bondDirector           BondRecord[]      @relation("BondDirector")
   user                   User?
   delegatedTo            ApprovalDelegate[] @relation("PrincipalDelegates")
   delegateFor            ApprovalDelegate[] @relation("TeacherDelegates")
@@ -355,6 +362,13 @@ model StatementRecord {
   viceDirectorComment String? @db.Text @map("vice_director_comment")
   directorComment     String? @db.Text @map("director_comment")
 
+  /// อ้างอิง รองผอ./ผอ. ที่ลงนาม ณ เวลานั้น — export ดึงชื่อ+ลายเซ็นจาก teacher นี้
+  /// null = เอกสารเก่าก่อนมี field นี้ → export fallback ไป รองผอ./ผอ. ที่ active ปัจจุบัน
+  viceDirectorTeacherId Int?     @map("vice_director_teacher_id")
+  viceDirectorTeacher   Teacher? @relation("StatementViceDirector", fields: [viceDirectorTeacherId], references: [id])
+  directorTeacherId     Int?     @map("director_teacher_id")
+  directorTeacher       Teacher? @relation("StatementDirector", fields: [directorTeacherId], references: [id])
+
   @@index([studentId], map: "idx_statement_student")
   @@index([recordDate], map: "idx_statement_date")
 
@@ -485,6 +499,13 @@ model BondRecord {
   disciplineTeacherSignature String? @db.Text @map("discipline_teacher_signature")
   viceDirectorSignature String? @db.Text @map("vice_director_signature")
   directorSignature    String? @db.Text @map("director_signature")
+
+  /// อ้างอิง รองผอ./ผอ. ที่ลงนาม — export ดึงชื่อจาก teacher นี้ (ลายเซ็นเก็บ base64 ใน column ด้านบนแล้ว)
+  /// null = เอกสารเก่าก่อนมี field นี้ → export fallback ไป รองผอ./ผอ. ที่ active ปัจจุบัน
+  viceDirectorTeacherId Int?     @map("vice_director_teacher_id")
+  viceDirectorTeacher   Teacher? @relation("BondViceDirector", fields: [viceDirectorTeacherId], references: [id])
+  directorTeacherId     Int?     @map("director_teacher_id")
+  directorTeacher       Teacher? @relation("BondDirector", fields: [directorTeacherId], references: [id])
 
   /// ความเห็นรองผู้อำนวยการ / ผู้อำนวยการ (พิมพ์ตอนอนุมัติ ไม่บังคับ) — แสดงในช่องความเห็นของ PDF
   viceDirectorComment  String? @db.Text @map("vice_director_comment")

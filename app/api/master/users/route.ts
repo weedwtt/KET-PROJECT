@@ -53,36 +53,45 @@ export async function POST(req: Request) {
   }
 
   const passwordHash = hashPassword(password)
+  const role = teacherData.role ? (teacherData.role as TeacherRole) : null
+  const isSingleActiveRole = role === "DIRECTOR" || role === "VICE_DIRECTOR"
 
-  const user = await db.user.create({
-    data: {
-      username,
-      passwordHash,
-      teacher: {
-        create: {
-          titleId: Number(teacherData.titleId),
-          firstName: teacherData.firstName,
-          lastName: teacherData.lastName,
-          phone: teacherData.phone,
-          role: teacherData.role ? (teacherData.role as TeacherRole) : null,
-          gradeHeadLevel: teacherData.gradeHeadLevel ? (teacherData.gradeHeadLevel as GradeHeadLevel) : null,
-          signatureUrl: teacherData.signatureUrl || null,
-          signatureUpdatedAt: teacherData.signatureUrl ? new Date() : null,
-          addressHouseNo: teacherData.addressHouseNo,
-          addressMoo: teacherData.addressMoo || null,
-          addressVillage: teacherData.addressVillage || null,
-          addressRoad: teacherData.addressRoad || null,
-          addressSoi: teacherData.addressSoi || null,
-          addressSubDistrict: teacherData.addressSubDistrict,
-          addressDistrict: teacherData.addressDistrict,
-          addressProvince: teacherData.addressProvince,
-          addressPostalCode: teacherData.addressPostalCode,
+  const user = await db.$transaction(async (tx) => {
+    // ผอ./รองผอ. ใช้งานได้ทีละคน — คนใหม่ active คนเก่า role เดียวกัน inactive
+    if (isSingleActiveRole) {
+      await tx.teacher.updateMany({ where: { role, isActive: true }, data: { isActive: false } })
+    }
+
+    return tx.user.create({
+      data: {
+        username,
+        passwordHash,
+        teacher: {
+          create: {
+            titleId: Number(teacherData.titleId),
+            firstName: teacherData.firstName,
+            lastName: teacherData.lastName,
+            phone: teacherData.phone,
+            role,
+            gradeHeadLevel: teacherData.gradeHeadLevel ? (teacherData.gradeHeadLevel as GradeHeadLevel) : null,
+            signatureUrl: teacherData.signatureUrl || null,
+            signatureUpdatedAt: teacherData.signatureUrl ? new Date() : null,
+            addressHouseNo: teacherData.addressHouseNo,
+            addressMoo: teacherData.addressMoo || null,
+            addressVillage: teacherData.addressVillage || null,
+            addressRoad: teacherData.addressRoad || null,
+            addressSoi: teacherData.addressSoi || null,
+            addressSubDistrict: teacherData.addressSubDistrict,
+            addressDistrict: teacherData.addressDistrict,
+            addressProvince: teacherData.addressProvince,
+            addressPostalCode: teacherData.addressPostalCode,
+          },
         },
       },
-    },
-    include: {
-      teacher: { include: { title: true } },
-    },
+      include: {
+        teacher: { include: { title: true } },
+      },
+    })
   })
 
   return NextResponse.json(user, { status: 201 })

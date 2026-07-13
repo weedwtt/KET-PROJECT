@@ -118,9 +118,22 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const { id } = await params
   try {
     const body = await request.json()
+
+    // freeze ผู้ลงนาม รองผอ./ผอ. ณ เวลาที่ลงนาม (single-active → active by role = คนที่เซ็น)
+    // export ดึงชื่อจาก teacher นี้
+    const refSnapshot: { viceDirectorTeacherId?: number; directorTeacherId?: number } = {}
+    if (body.viceDirectorSignature) {
+      const vice = await db.teacher.findFirst({ where: { role: "VICE_DIRECTOR", isActive: true }, select: { id: true } })
+      if (vice) refSnapshot.viceDirectorTeacherId = vice.id
+    }
+    if (body.directorSignature) {
+      const director = await db.teacher.findFirst({ where: { role: "DIRECTOR", isActive: true }, select: { id: true } })
+      if (director) refSnapshot.directorTeacherId = director.id
+    }
+
     const record = await db.bondRecord.update({
       where: { id: Number(id) },
-      data: body,
+      data: { ...body, ...refSnapshot },
     })
     return Response.json(record)
   } catch {

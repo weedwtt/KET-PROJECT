@@ -317,7 +317,7 @@ export function renderBondHtml(d: BondHtmlData): string {
         ${d.viceDirectorSignatureUrl ? `<img class="sig-crop" src="${esc(d.viceDirectorSignatureUrl)}" />` : ""}
         <span class="lbl">ลงชื่อ</span><span class="sig-dots"></span>
       </div>
-      <div class="op-name">(${esc(d.viceDirectorName || "นายจิรภัทร ยศรุ่งเรือง")})</div>
+      <div class="op-name">(${esc(d.viceDirectorName || "")})</div>
       <div class="op-role">รองผู้อำนวยการกลุ่มบริหารทั่วไป</div>
     </div>
     <div class="approval-box">
@@ -327,7 +327,7 @@ export function renderBondHtml(d: BondHtmlData): string {
         ${d.directorSignatureUrl ? `<img class="sig-crop" src="${esc(d.directorSignatureUrl)}" />` : ""}
         <span class="lbl">ลงชื่อ</span><span class="sig-dots"></span>
       </div>
-      <div class="op-name">(${esc(d.directorName || "นายวิสูตร ยอดสุข")})</div>
+      <div class="op-name">(${esc(d.directorName || "")})</div>
       <div class="op-role">ผู้อำนวยการโรงเรียนบางพลีราษฎร์บำรุง</div>
     </div>
   </div>

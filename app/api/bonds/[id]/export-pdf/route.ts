@@ -27,6 +27,14 @@ function fullName(t: { name: string } | null | undefined, first: string, last: s
   return `${t?.name ?? ""}${first} ${last}`.trim()
 }
 
+type NamedTeacher = { firstName: string; lastName: string; title: { name: string } } | null
+
+// ชื่อ รองผอ./ผอ.: ใช้คนที่ freeze ไว้ตอนลงนามก่อน ไม่งั้น active ปัจจุบัน (เอกสารเก่า/ยังไม่ลงนาม)
+function bondName(frozen: NamedTeacher, live: NamedTeacher): string {
+  const t = frozen ?? live
+  return t ? fullName(t.title, t.firstName, t.lastName) : ""
+}
+
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
 
@@ -50,14 +58,21 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
         disciplineTeacher: {
           select: { firstName: true, lastName: true, title: { select: { name: true } }, signatureUrl: true },
         },
+        // ผู้ลงนาม รองผอ./ผอ. ที่ freeze ไว้ (null = เอกสารเก่า → fallback active)
+        directorTeacher: {
+          select: { firstName: true, lastName: true, title: { select: { name: true } } },
+        },
+        viceDirectorTeacher: {
+          select: { firstName: true, lastName: true, title: { select: { name: true } } },
+        },
       },
     }),
     db.teacher.findFirst({
-      where: { role: "DIRECTOR" },
+      where: { role: "DIRECTOR", isActive: true },
       select: { firstName: true, lastName: true, title: { select: { name: true } }, signatureUrl: true },
     }),
     db.teacher.findFirst({
-      where: { role: "VICE_DIRECTOR" },
+      where: { role: "VICE_DIRECTOR", isActive: true },
       select: { firstName: true, lastName: true, title: { select: { name: true } }, signatureUrl: true },
     }),
   ])
@@ -109,10 +124,12 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     // ก่อนกดอนุมัติ ไม่งั้นจะขึ้นลายเซ็นทับเส้นทั้งที่ยังรออนุมัติอยู่
     headTeacherSignatureUrl: record.headTeacherSignature ?? null,
     disciplineTeacherSignatureUrl: record.disciplineTeacherSignature ?? null,
+    // ชื่อ: ใช้คนที่ freeze ไว้ตอนลงนามก่อน ไม่งั้นใช้ active ปัจจุบัน (เอกสาร pending / เอกสารเก่า)
+    // ลายเซ็นทัณฑ์บนเก็บเป็น base64 snapshot อยู่แล้ว (record.*Signature)
     viceDirectorSignatureUrl: sigImage(record.viceDirectorSignature),
-    viceDirectorName: viceDirector ? fullName(viceDirector.title, viceDirector.firstName, viceDirector.lastName) : "",
+    viceDirectorName: bondName(record.viceDirectorTeacher, viceDirector),
     directorSignatureUrl: sigImage(record.directorSignature),
-    directorName: director ? fullName(director.title, director.firstName, director.lastName) : "",
+    directorName: bondName(record.directorTeacher, director),
     viceDirectorComment: record.viceDirectorComment ?? null,
     directorComment: record.directorComment ?? null,
   }
