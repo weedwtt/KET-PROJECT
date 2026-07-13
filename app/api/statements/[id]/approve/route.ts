@@ -57,6 +57,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         approvedAt: new Date(),
         viceDirectorComment: viceComment || null,
         directorComment: directorComment || null,
+        // freeze ผู้ลงนาม รองผอ./ผอ. ณ เวลานั้น (export ดึงชื่อ+ลายเซ็นจาก teacher นี้)
+        viceDirectorTeacherId: viceSignerId,
+        directorTeacherId: directorSignerId,
       },
     })
     return Response.json({ id: record.id, status: record.status })
@@ -120,11 +123,18 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       : { directorComment: trimmedComment }
     : {}
 
+  // freeze ผู้ลงนาม ลงตามขั้นที่กำลังอนุมัติ (export ดึงชื่อ+ลายเซ็นจาก teacher นี้)
+  // ADMIN อนุมัติรวบขั้น (→ approved) ให้ลงช่องผอ.
+  const signerSnapshot = isViceStep
+    ? { viceDirectorTeacherId: effectiveSignerId }
+    : { directorTeacherId: effectiveSignerId }
+
   const record = await db.statementRecord.update({
     where: { id: Number(id) },
     data: {
       status: nextStatus,
       ...commentData,
+      ...signerSnapshot,
       ...(nextStatus === "approved" ? {
         approvedByTeacherId: Number(teacherId),
         signatureTeacherId: effectiveSignerId,

@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   if (role === "หัวหน้าระดับชั้น") {
     where = { gradeHeadLevel: { not: null } }
   } else if (role && Object.values(TeacherRole).includes(role as TeacherRole)) {
-    where = { role: role as TeacherRole }
+    where = { role: role as TeacherRole, isActive: true }
   }
 
   const teachers = await prisma.teacher.findMany({

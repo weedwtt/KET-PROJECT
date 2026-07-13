@@ -87,6 +87,7 @@ export function UserForm({ mode, initialData, backUrl = "/dashboard/master/users
   const [error, setError] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
+  const [swapConfirm, setSwapConfirm] = useState<{ roleLabel: string; holderName: string } | null>(null)
 
   // Delegate state
   const [delegateTeacherIds, setDelegateTeacherIds] = useState<number[]>([])
@@ -167,6 +168,28 @@ export function UserForm({ mode, initialData, backUrl = "/dashboard/master/users
       return setError("กรุณากรอกที่อยู่ให้ครบ")
     }
 
+    if (form.role === "DIRECTOR" || form.role === "VICE_DIRECTOR") {
+      const roleLabel = form.role === "DIRECTOR" ? "ผอ." : "รองผอ."
+      try {
+        const res = await fetch(`/api/teachers/by-role?role=${form.role}`)
+        const teachers: { id: number; firstName: string; lastName: string; title: { name: string } }[] = await res.json()
+        const currentHolder = teachers.find((t) => t.id !== initialData?.teacherId)
+        if (currentHolder) {
+          setSwapConfirm({
+            roleLabel,
+            holderName: `${currentHolder.title.name}${currentHolder.firstName} ${currentHolder.lastName}`,
+          })
+          return
+        }
+      } catch {
+        // ถ้าเช็คไม่สำเร็จ ปล่อยให้ backend เป็นคนบังคับ single-active แทน
+      }
+    }
+
+    await submitForm()
+  }
+
+  async function submitForm() {
     setSaving(true)
     setError("")
 
@@ -513,6 +536,41 @@ export function UserForm({ mode, initialData, backUrl = "/dashboard/master/users
           ) : mode === "create" ? "เพิ่มผู้ใช้" : "บันทึกการแก้ไข"}
         </button>
       </div>
+
+      {/* Single-active role swap confirmation */}
+      {swapConfirm && (
+        <div className="modal-backdrop" style={{
+          position: "fixed", inset: 0, background: "color-mix(in srgb, var(--ink) 50%, transparent)", zIndex: 1000,
+          display: "flex", alignItems: "center", justifyContent: "center",
+        }}>
+          <div className="ks-card modal-card" style={{ width: 400, padding: 28, display: "flex", flexDirection: "column", gap: 18 }}>
+            <div>
+              <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 6 }}>ยืนยันเปลี่ยน{swapConfirm.roleLabel}</div>
+              <p style={{ margin: 0, fontSize: 13.5, color: "var(--ink-2)", lineHeight: 1.6 }}>
+                ขณะนี้ {swapConfirm.roleLabel} ที่ใช้งานอยู่คือ <strong>{swapConfirm.holderName}</strong>
+                <br />
+                การบันทึกนี้จะตั้งให้คนใหม่เป็น {swapConfirm.roleLabel} แทน และปรับสถานะคนเดิมเป็นไม่ใช้งาน
+              </p>
+            </div>
+            <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
+              <button type="button" className="btn btn-ghost" onClick={() => setSwapConfirm(null)} disabled={saving}>
+                ยกเลิก
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={saving}
+                onClick={() => {
+                  setSwapConfirm(null)
+                  submitForm()
+                }}
+              >
+                ยืนยัน
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </form>
   )
 }

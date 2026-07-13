@@ -403,6 +403,7 @@ export function StatementPdf({ record }: { record: StatementPdfData }) {
           </View>
         </View>
 
+        {/* ponytail: legacy, unused — no UI route links here (see statement-html.ts for the live template). ชื่อ ผอ/รองผอ ยัง hardcode; แก้เมื่อมีการนำ route /api/statements/[id]/export กลับมาใช้ */}
         {/* ── Opinion section (no-border 2-column) ── */}
         <View style={s.opinionWrap}>
           {/* Deputy Director */}
