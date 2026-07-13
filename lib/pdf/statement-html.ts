@@ -252,7 +252,7 @@ export function renderStatementHtml(d: StatementHtmlData): string {
   .op-sign { display: flex; align-items: flex-end; justify-content: center; margin-top: 32px; position: relative; }
   .op-sign .sig-prefix { padding-right: 3px; }
   .op-sign .sig-dots { width: 60%; border-bottom: 1px dotted #999; min-height: 16px; }
-  .op-sign img { position: absolute; bottom: -26px; left: 0; right: 0; margin: auto; max-height: 92px; max-width: 92%; object-fit: contain; }
+  .op-sign img { position: absolute; bottom: 3px; left: 0; right: 0; margin: auto; max-height: 44px; max-width: 90%; object-fit: contain; }
   .op-name { margin-top: 34px; }
 </style>
 </head>
