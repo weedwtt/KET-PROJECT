@@ -70,8 +70,8 @@ model Student {
   bloodType   String? @db.VarChar(10) @map("blood_type")
 
   // ────── ที่อยู่ ──────
-  addressHouseNo     String  @db.VarChar(50)  @map("address_house_no")
-  addressMoo         String? @db.VarChar(30)  @map("address_moo")
+  addressHouseNo     String  @db.VarChar(255)  @map("address_house_no")
+  addressMoo         String? @db.VarChar(255)  @map("address_moo")
   addressVillage     String? @db.VarChar(100) @map("address_village")
   addressRoad        String? @db.VarChar(100) @map("address_road")
   addressSoi         String? @db.VarChar(100) @map("address_soi")
@@ -142,8 +142,8 @@ model Teacher {
   phone String @db.VarChar(30)
 
   // ────── ที่อยู่ ──────
-  addressHouseNo     String  @db.VarChar(50)  @map("address_house_no")
-  addressMoo         String? @db.VarChar(30)  @map("address_moo")
+  addressHouseNo     String  @db.VarChar(255)  @map("address_house_no")
+  addressMoo         String? @db.VarChar(255)  @map("address_moo")
   addressVillage     String? @db.VarChar(100) @map("address_village")
   addressRoad        String? @db.VarChar(100) @map("address_road")
   addressSoi         String? @db.VarChar(100) @map("address_soi")
@@ -460,8 +460,8 @@ model BondRecord {
   guardianPhone    String? @db.VarChar(30)  @map("guardian_phone")
 
   /// ที่อยู่ผู้ปกครอง
-  addressHouseNo   String? @db.VarChar(20)  @map("address_house_no")
-  addressMoo       String? @db.VarChar(10)  @map("address_moo")
+  addressHouseNo   String? @db.VarChar(255)  @map("address_house_no")
+  addressMoo       String? @db.VarChar(255)  @map("address_moo")
   addressVillage   String? @db.VarChar(100) @map("address_village")
   addressRoad      String? @db.VarChar(100) @map("address_road")
   addressSoi       String? @db.VarChar(100) @map("address_soi")
